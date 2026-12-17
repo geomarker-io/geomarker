@@ -53,6 +53,7 @@ Use the [S2 Cell Viewer](https://vesoyu.github.io/s2cell/) to inspect individual
 | 🌫️ MERRA-2 surface PM2.5 | `get_merra_data()` |
 | 🏭 point-source emissions | `get_nei_point_summary()` |
 | 🌿 satellite-based enhanced vegetation index| `get_evi_summary()` |
+| AlphaEarth satellite embeddings | `get_alphaearth_data()` |
 | 🚦 traffic | `get_traffic_summary()` |
 | 🌦️ weather and atmospheric conditions | `get_gridmet_data()`, `get_narr_data()` |
 | 🔥 wildfire smoke | `get_smoke_summary()`  |
@@ -78,6 +79,12 @@ For assessments that summarize within a buffer, the corresponding fixture instal
 Set it to the largest buffer that the prepared fixture must support; each installer defaults to the assessment function's default buffer.
 A fixture for the Cincinnati-area cell `8841` is included with geomarker.
 This pattern can also be used to package data for another study region first and then run geomarker assessments from those prepared assets when source downloads are unavailable, restricted, slow, or otherwise not preferable.
+
+The bundled AlphaEarth fixture contains two synthetic 10 m patches around the
+fixed `s2cd_example()` locations. They support the example and small buffers up
+to 200 m in 2024. Rebuild them with `Rscript scripts/make-alphaearth-example-fixture.R`.
+The Cincinnati fixture installer can prepare real AlphaEarth data for the full
+level-6 cell and its halo. That fixture can be large at native resolution.
 
 ### Offline operation
 
@@ -158,6 +165,28 @@ Run the maintainer-tool tests separately from the package tests:
 ```sh
 Rscript -e 'testthat::test_file("scripts/tests/test-release-data.R", stop_on_failure = TRUE)'
 ```
+
+### AlphaEarth annual embeddings
+
+`get_alphaearth_data(x)` links each S2 cell center to its containing 10 m
+pixel for each requested year. Each location receives a matrix with calendar
+years as rows and `A00` through `A63` as columns. With `buffer > 0`, the
+function averages decoded vectors by pixel intersection area in native UTM
+coordinates and normalizes the result to unit length. Dates in unavailable
+years and locations without valid pixels yield missing rows.
+
+The Source Cooperative distribution covers 2017–2025. Stow downloads the
+514 MiB spatial index once and then downloads the complete tiles needed for
+the selected locations and years. Compressed tiles can occupy several GiB
+each. Geomarker reuses these files across sessions and reads the local rasters
+on their original grids. `overwrite = TRUE` refreshes the index and selected
+tiles. `R_GEOMARKER_NO_DOWNLOAD=true` restricts the call to local copies.
+
+The AlphaEarth Foundations Satellite Embedding dataset is produced by Google
+and Google DeepMind. The dataset is licensed under CC BY 4.0.
+[Google data guide](https://developers.google.com/earth-engine/guides/aef_on_gcs_readme) ·
+[Source Cooperative distribution](https://source.coop/tge-labs/aef) ·
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ### EVI annual composites
 

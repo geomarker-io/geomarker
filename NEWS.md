@@ -1,5 +1,9 @@
 # geomarker 0.2.1
 
+- `get_alphaearth_data()` returns annual 64-dimensional satellite embeddings
+  for S2 cell centers and circular buffers using local AlphaEarth V1 tiles
+  managed by stow.
+
 - EVI requires completed calendar years. Missing source acquisitions warn by
   default; `require_complete = TRUE` rejects gaps. Incomplete composites record
   their missing acquisitions and refresh online when their source inputs change.

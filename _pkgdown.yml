@@ -33,6 +33,7 @@ reference:
       - install_merra_data
       - get_nei_point_summary
       - get_evi_summary
+      - get_alphaearth_data
       - get_traffic_summary
       - get_gridmet_data
       - get_narr_data

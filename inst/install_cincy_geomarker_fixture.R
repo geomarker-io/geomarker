@@ -50,3 +50,9 @@ install_evi_geomarker_fixture(
   fixture_dir,
   buffer = fixture_buffer
 )
+install_alphaearth_geomarker_fixture(
+  the_cell,
+  fixture_dates,
+  fixture_dir,
+  buffer = fixture_buffer
+)

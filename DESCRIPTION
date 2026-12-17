@@ -1,6 +1,6 @@
 Package: geomarker
 Title: Geomarker Assessment using S2 Cells and Dates
-Version: 0.2.1
+Version: 0.2.1.9000
 Authors@R: 
     person("Cole", "Brokamp", , "cole@colebrokamp.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-0289-3151"))
@@ -32,4 +32,4 @@ Suggests:
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.2

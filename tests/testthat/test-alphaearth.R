@@ -159,7 +159,10 @@ test_that("buffers spanning UTM zones and the antimeridian include both sides on
 })
 
 test_that("the bottom-up publisher crop matches independent GDAL reference pixels", {
-  withr::local_envvar(R_USER_DATA_DIR = withr::local_tempdir(), R_GEOMARKER_NO_DOWNLOAD = "true")
+  withr::local_envvar(
+    R_USER_DATA_DIR = withr::local_tempdir(pattern = "alphaearth & "),
+    R_GEOMARKER_NO_DOWNLOAD = "true"
+  )
   directory <- alphaearth_test_directory()
   crs <- "EPSG:32701"
   path <- alphaearth_test_path(2019, "1S", "x8qqwcsisbgygl2ry-0000008192-0000000000")

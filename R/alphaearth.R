@@ -261,29 +261,69 @@ alphaearth_north_up <- function(r, vrt) {
     return(r)
   }
 
-  # Match the publisher's orientation correction on the same pixel grid.
-  # Explicit bounds and dimensions preserve pixel centers and keep full
-  # resolution. The VRT references only the already stowed local GeoTIFF.
-  bounds <- as.vector(terra::ext(r))[c(1L, 3L, 2L, 4L)]
-  sf::gdal_utils(
-    "warp",
-    source = terra::sources(r),
-    destination = vrt,
-    quiet = TRUE,
-    options = c(
-      "-of",
-      "VRT",
-      "-ovr",
-      "NONE",
-      "-r",
-      "near",
-      "-te",
-      format(bounds, scientific = FALSE, trim = TRUE),
-      "-ts",
+  # Write the local VRT directly. sf's warp wrapper closes the source before
+  # the warped VRT, which still needs the source when it is flushed.
+  escape_xml <- function(x) {
+    x <- gsub("&", "&amp;", x, fixed = TRUE)
+    x <- gsub("<", "&lt;", x, fixed = TRUE)
+    gsub(">", "&gt;", x, fixed = TRUE)
+  }
+  bounds <- as.vector(terra::ext(r))
+  resolution <- terra::res(r)
+  transform <- c(bounds[1L], resolution[1L], 0, bounds[4L], 0, -resolution[2L])
+  transform <- paste(
+    format(transform, trim = TRUE, scientific = FALSE, decimal.mark = "."),
+    collapse = ","
+  )
+  # The source and destination grids differ only in row order. In pixel
+  # coordinates the flip is its own inverse.
+  flip_rows <- sprintf("0,1,0,%d,0,-1", nrow(r))
+  bands <- seq_len(terra::nlyr(r))
+  signed <- terra::datatype(r) == "INT1S"
+  xml <- c(
+    sprintf(
+      '<VRTDataset rasterXSize="%d" rasterYSize="%d" subClass="VRTWarpedDataset">',
       ncol(r),
       nrow(r)
-    )
+    ),
+    sprintf("<SRS>%s</SRS>", escape_xml(terra::crs(r))),
+    sprintf("<GeoTransform>%s</GeoTransform>", transform),
+    sprintf(
+      paste0(
+        '<VRTRasterBand dataType="%s" band="%d" subClass="VRTWarpedRasterBand">',
+        "<Description>%s</Description><NoDataValue>-128</NoDataValue></VRTRasterBand>"
+      ),
+      ifelse(signed, "Int8", "Int16"),
+      bands,
+      names(r)
+    ),
+    "<GDALWarpOptions>",
+    "<ResampleAlg>NearestNeighbour</ResampleAlg>",
+    "<WorkingDataType>Int16</WorkingDataType>",
+    '<Option name="INIT_DEST">NO_DATA</Option>',
+    sprintf(
+      '<SourceDataset relativeToVRT="0">%s</SourceDataset>',
+      escape_xml(terra::sources(r))
+    ),
+    "<Transformer><GenImgProjTransformer>",
+    "<SrcGeoTransform>0,1,0,0,0,1</SrcGeoTransform>",
+    "<SrcInvGeoTransform>0,1,0,0,0,1</SrcInvGeoTransform>",
+    sprintf("<DstGeoTransform>%s</DstGeoTransform>", flip_rows),
+    sprintf("<DstInvGeoTransform>%s</DstInvGeoTransform>", flip_rows),
+    "</GenImgProjTransformer></Transformer>",
+    "<BandList>",
+    sprintf(
+      paste0(
+        '<BandMapping src="%d" dst="%d"><SrcNoDataReal>%d</SrcNoDataReal>',
+        "<DstNoDataReal>-128</DstNoDataReal></BandMapping>"
+      ),
+      bands,
+      bands,
+      ifelse(signed, -128L, 128L)
+    ),
+    "</BandList></GDALWarpOptions></VRTDataset>"
   )
+  writeLines(enc2utf8(xml), vrt, useBytes = TRUE)
   terra::rast(vrt, drivers = "VRT", raw = TRUE)
 }
 

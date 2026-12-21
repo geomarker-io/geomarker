@@ -1,8 +1,13 @@
 test_that("weather extraction preserves missing locations and date alignment", {
   skip_if_not_installed("terra")
   raster <- terra::rast(
-    nrows = 2, ncols = 2, nlyrs = 3,
-    xmin = 0, xmax = 2, ymin = 0, ymax = 2,
+    nrows = 2,
+    ncols = 2,
+    nlyrs = 3,
+    xmin = 0,
+    xmax = 2,
+    ymin = 0,
+    ymax = 2,
     crs = "EPSG:4326"
   )
   terra::values(raster) <- matrix(as.numeric(1:12), nrow = 4)

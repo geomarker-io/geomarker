@@ -16,6 +16,7 @@ S3method(vec_ptype2,s2cd.s2cd)
 S3method(vec_ptype_abbr,s2cd)
 S3method(vec_ptype_full,s2cd)
 export(as_s2cd)
+export(get_alphaearth_data)
 export(get_daily_smoke_data)
 export(get_elevation_summary)
 export(get_evi_summary)
@@ -37,7 +38,9 @@ export(s2cd_example_cincy)
 export(s2cd_within)
 export(s2cd_years)
 importFrom(s2,as_s2_cell)
-importFrom(vctrs,vec_cast)
-importFrom(vctrs,vec_ptype2)
-importFrom(vctrs,vec_ptype_abbr)
-importFrom(vctrs,vec_ptype_full)
+importFrom(vctrs,
+  vec_cast,
+  vec_ptype2,
+  vec_ptype_abbr,
+  vec_ptype_full
+)

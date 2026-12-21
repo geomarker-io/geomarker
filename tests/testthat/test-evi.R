@@ -16,7 +16,10 @@ test_that("get_evi_summary validates arguments before querying source data", {
     get_evi_summary(x_ok, buffer = c(400, 800)),
     "buffer must be length one"
   )
-  expect_error(get_evi_summary(x_ok, buffer = -1), "buffer must not be negative")
+  expect_error(
+    get_evi_summary(x_ok, buffer = -1),
+    "buffer must not be negative"
+  )
   expect_error(get_evi_summary(x_ok, buffer = Inf), "buffer must be finite")
 })
 
@@ -106,8 +109,10 @@ test_that("EVI item filter keeps tiles intersecting requested buffers", {
     ymax = c(1, 11, NA)
   )
   buffer_bboxes <- data.frame(
-    xmin = c(0.4, 19.9), ymin = c(0.4, 19.9),
-    xmax = c(0.6, 20.1), ymax = c(0.6, 20.1)
+    xmin = c(0.4, 19.9),
+    ymin = c(0.4, 19.9),
+    xmax = c(0.6, 20.1),
+    ymax = c(0.6, 20.1)
   )
 
   out <- evi_filter_items_to_buffers(items, buffer_bboxes)
@@ -373,7 +378,10 @@ test_that("get_evi_summary uses managed annual composites without downloads", {
     overwrite = TRUE
   )
   evi_write_manifest(
-    file.path(geomarker_stow_path("get_evi_summary"), evi_annual_composite_filename("2024", "h11v05")),
+    file.path(
+      geomarker_stow_path("get_evi_summary"),
+      evi_annual_composite_filename("2024", "h11v05")
+    ),
     evi_test_items()
   )
 

@@ -4,13 +4,18 @@ evi_tile_test_data <- function(directory) {
     "+R=6371007.181 +units=m +no_defs"
   )
   reference <- terra::rast(
-    nrows = 20, ncols = 40,
-    xmin = -2000, xmax = 2000, ymin = -1000, ymax = 1000,
+    nrows = 20,
+    ncols = 40,
+    xmin = -2000,
+    xmax = 2000,
+    ymin = -1000,
+    ymax = 1000,
     crs = crs
   )
   pixels <- matrix(
     rep(c(rep(0.2, 20), rep(0.8, 20)), 20),
-    nrow = 20, byrow = TRUE
+    nrow = 20,
+    byrow = TRUE
   )
   pixels[9:12, 18:19] <- NA_real_
   terra::values(reference) <- as.vector(t(pixels))
@@ -18,28 +23,43 @@ evi_tile_test_data <- function(directory) {
     terra::crop(reference, terra::ext(-2000, 0, -1000, 1000)),
     terra::crop(reference, terra::ext(0, 2000, -1000, 1000))
   )
-  files <- file.path(directory, evi_annual_composite_filename(
-    "2024", c("h17v08", "h18v08")
-  ))
+  files <- file.path(
+    directory,
+    evi_annual_composite_filename(
+      "2024",
+      c("h17v08", "h18v08")
+    )
+  )
   for (i in seq_along(tiles)) {
     terra::writeRaster(tiles[[i]], files[[i]])
-    evi_write_manifest(files[[i]], evi_test_items(tile = c("h17v08", "h18v08")[[i]]))
+    evi_write_manifest(
+      files[[i]],
+      evi_test_items(tile = c("h17v08", "h18v08")[[i]])
+    )
   }
   bounds <- lapply(tiles, function(tile) {
     footprint <- terra::as.polygons(terra::ext(tile), crs = terra::crs(tile)) |>
       terra::project("EPSG:4326") |>
       terra::ext()
-    c(terra::xmin(footprint), terra::ymin(footprint),
-      terra::xmax(footprint), terra::ymax(footprint))
+    c(
+      terra::xmin(footprint),
+      terra::ymin(footprint),
+      terra::xmax(footprint),
+      terra::ymax(footprint)
+    )
   })
   bounds <- as.data.frame(do.call(rbind, bounds))
   names(bounds) <- c("xmin", "ymin", "xmax", "ymax")
   records <- data.frame(
-    year = "2024", tile = c("h17v08", "h18v08"), bounds, file = files
+    year = "2024",
+    tile = c("h17v08", "h18v08"),
+    bounds,
+    file = files
   )
   points <- terra::vect(
     data.frame(x = c(-100, -1500, -100, 1500, 3000), y = 0),
-    geom = c("x", "y"), crs = crs
+    geom = c("x", "y"),
+    crs = crs
   ) |>
     terra::project("EPSG:4326") |>
     terra::crds()
@@ -58,7 +78,11 @@ test_that("EVI buffers across tiles match a single reference raster", {
     terra::project(data$reference) |>
     terra::buffer(width = 400)
   expected <- terra::extract(
-    data$reference, buffers, fun = mean, na.rm = TRUE, ID = FALSE
+    data$reference,
+    buffers,
+    fun = mean,
+    na.rm = TRUE,
+    ID = FALSE
   )[[1]]
   expected[is.nan(expected)] <- NA_real_
 
@@ -84,7 +108,8 @@ test_that("EVI buffers across tiles match a single reference raster", {
   )
   expect_equal(
     evi_extract_annual_values(data$x[2], data$records, buffer = 0)[1, 1],
-    0.2, tolerance = 1e-6
+    0.2,
+    tolerance = 1e-6
   )
 
   # An entirely missing neighboring tile must not become zero-valued pixels.
@@ -174,7 +199,8 @@ test_that("offline EVI buffers include all available neighboring tiles", {
   skip_if_not_installed("terra")
   directory <- withr::local_tempdir()
   withr::local_envvar(
-    R_USER_DATA_DIR = directory, R_GEOMARKER_NO_DOWNLOAD = "true"
+    R_USER_DATA_DIR = directory,
+    R_GEOMARKER_NO_DOWNLOAD = "true"
   )
   data <- evi_tile_test_data(geomarker_stow_path("get_evi_summary"))
   local_mocked_bindings(
